@@ -7,6 +7,9 @@ on:
     paths: ["gsp Android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-24.04
@@ -40,6 +43,22 @@ jobs:
           ./gradlew --no-daemon --stacktrace assembleRelease
           cp app/build/outputs/apk/release/app-release.apk GestSP-Mobile.apk
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: GestSP-Mobile-apk
           path: gsp Android/GestSP-Mobile.apk
+          retention-days: 3
+      - name: Version
+        id: ver
+        run: echo "v=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)" >> "$GITHUB_OUTPUT"
+      - name: Publier la release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.v }}
+          name: GestSP Mobile v${{ steps.ver.outputs.v }}
+          target_commitish: ${{ github.sha }}
+          body: |
+            APK Android de GestSP Mobile.
+            Installation : télécharger `GestSP-Mobile.apk` sur le téléphone, autoriser l'installation depuis cette source, ouvrir le fichier.
+          files: gsp Android/GestSP-Mobile.apk
