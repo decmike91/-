@@ -47,7 +47,7 @@ jobs:
         with:
           name: GestSP-Mobile-apk
           path: gsp Android/GestSP-Mobile.apk
-          retention-days: 3
+          retention-days: 1
       - name: Version
         id: ver
         run: echo "v=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)" >> "$GITHUB_OUTPUT"
